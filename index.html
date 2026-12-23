@@ -357,16 +357,16 @@
     <legend>Drive</legend>
     <div class="ctl">
       <div class="row"><label for="s_drive">Rate</label><output id="o_drive"></output></div>
-      <input type="range" id="s_drive" min="10" max="400" value="100">
+      <input type="range" id="s_drive" min="10" max="400" value="10">
       <div class="hint">Each bird carries a slow phase of its own, one and a half to three and a half minutes. Nothing outside it can see the phase. When it comes round past zero and nothing is frightening the bird, the leave gate opens — so defection is timed from inside, not rolled for.</div>
     </div>
     <div class="ctl">
       <div class="row"><label for="s_win">Gate window</label><output id="o_win"></output></div>
-      <input type="range" id="s_win" min="1" max="14" value="3">
+      <input type="range" id="s_win" min="1" max="14" value="1">
     </div>
     <div class="ctl">
       <div class="row"><label for="s_stay">Visit length</label><output id="o_stay"></output></div>
-      <input type="range" id="s_stay" min="2" max="40" value="10">
+      <input type="range" id="s_stay" min="2" max="40" value="3">
       <div class="hint">How far round the dial the second window sits. A bird that has left rejoins when its phase reaches it, so this is both how long a visit lasts and what fraction of the flock is away at any moment.</div>
     </div>
   </fieldset>
@@ -375,7 +375,7 @@
     <legend>Flock</legend>
     <div class="ctl">
       <div class="row"><label for="s_count">Skeins</label><output id="o_count"></output></div>
-      <input type="range" id="s_count" min="2" max="12" value="8">
+      <input type="range" id="s_count" min="2" max="12" value="6">
     </div>
     <div class="ctl">
       <div class="row"><label for="s_arm">Arm</label><output id="o_arm"></output></div>
@@ -383,19 +383,19 @@
     </div>
     <div class="ctl">
       <div class="row"><label for="s_gap">Gap</label><output id="o_gap"></output></div>
-      <input type="range" id="s_gap" min="6" max="46" value="20">
+      <input type="range" id="s_gap" min="6" max="46" value="36">
     </div>
     <div class="ctl">
       <div class="row"><label for="s_span">Offset</label><output id="o_span"></output></div>
-      <input type="range" id="s_span" min="0" max="34" value="13">
+      <input type="range" id="s_span" min="0" max="34" value="27">
     </div>
     <div class="ctl">
       <div class="row"><label for="s_station">Station keeping</label><output id="o_station"></output></div>
-      <input type="range" id="s_station" min="40" max="600" value="290">
+      <input type="range" id="s_station" min="40" max="600" value="150">
     </div>
     <div class="ctl">
       <div class="row"><label for="s_speed">Speed</label><output id="o_speed"></output></div>
-      <input type="range" id="s_speed" min="2" max="24" value="9">
+      <input type="range" id="s_speed" min="2" max="24" value="5">
     </div>
     <div class="ctl">
       <div class="row"><label for="s_turn">Turn limit</label><output id="o_turn"></output></div>
@@ -403,7 +403,7 @@
     </div>
     <div class="ctl">
       <div class="row"><label for="s_sinu">Wander</label><output id="o_sinu"></output></div>
-      <input type="range" id="s_sinu" min="0" max="90" value="72">
+      <input type="range" id="s_sinu" min="0" max="90" value="22">
     </div>
   </fieldset>
 
@@ -418,7 +418,7 @@
     </div>
     <div class="ctl">
       <div class="row"><label for="s_interval">Between visits</label><output id="o_interval"></output></div>
-      <input type="range" id="s_interval" min="6" max="90" value="34">
+      <input type="range" id="s_interval" min="6" max="90" value="90">
     </div>
     <div class="ctl">
       <div class="row"><label for="s_fear">Fear radius</label><output id="o_fear"></output></div>
@@ -426,7 +426,7 @@
     </div>
     <div class="ctl">
       <div class="row"><label for="s_nerve">Nerve</label><output id="o_nerve"></output></div>
-      <input type="range" id="s_nerve" min="20" max="800" value="260">
+      <input type="range" id="s_nerve" min="20" max="800" value="160">
       <div class="hint">How long alarm lingers. The network has no memory except the alarm it sent last frame, so it has to learn this decay itself.</div>
     </div>
   </fieldset>
@@ -473,7 +473,7 @@
     <legend>Plate</legend>
     <div class="ctl">
       <div class="row"><label for="s_trail">Trail</label><output id="o_trail"></output></div>
-      <input type="range" id="s_trail" min="0" max="90" value="16">
+      <input type="range" id="s_trail" min="0" max="90" value="0">
     </div>
     <div class="ctl">
       <div class="row"><label for="s_grain">Grain</label><output id="o_grain"></output></div>
@@ -614,7 +614,7 @@ const P = {
   gap:0.020, span:0.013, station:2.90,
   speed:0.09, turn:58, sinu:1.257,
   hawkOn:1, interval:34, passes:2, stoop:4.4, fear:0.16, nerve:2.6, hawkSize:2.4,
-  flap:2.0, throw:1.00, lag:52, wing:1.15,
+  flap:1.25, throw:0.62, lag:38, wing:1.15,
   depth:0.80, relief:0.70, trail:0.16, grain:0.34,
   dur:20, fps:30
 };
@@ -1063,36 +1063,69 @@ function makeBird(x, y, ang){
   const s = P.speed * U;
   return { x, y, z:0, vx:Math.cos(ang)*s, vy:Math.sin(ang)*s, vz:0,
     a:ang, bank:0, phase:0, skein:0, tone:0,
-    home:null, visiting:false, leader:false,
+    home:null, visiting:false, leader:false, sc:1, follow:null, rank:0, ease:Math.random()*6.283,
     drive:Math.random(), dw:1/(90 + Math.random()*110),
     alarm:0, alarmPrev:0, thr:0, fx:0, fy:0, fz:0,
     inp:new Float32Array(NIN), tgt:new Float32Array(NOUT), out:new Float32Array(NOUT),
     osc:null };
 }
 
+/* Every skein keeps a heading of its own, and wanders slowly about it. */
+const courseOf = g => g.base + 0.24*Math.sin(clock*0.021 + g.p5)
+  + P.sinu*(Math.sin(clock*g.w1 + g.p1) + 0.6*Math.sin(clock*g.w2 + g.p2))*0.62;
+
+/* where a follower belongs: behind and to one side of the bird ahead, in
+   the frame of the skein's own eased heading (hx, hy). Measuring it from the
+   neighbour's instantaneous heading instead lets every small correction grow
+   as it passes down the arm, until the tail thrashes. */
+function slotOf(prev, hx, hy, side, mult, sc){
+  const g = U*P.gap*mult*sc, w = U*P.span*mult*sc*side;
+  return [prev.x - hx*g + hy*w, prev.y - hy*g - hx*w];
+}
+
 function build(){
   birds = []; skeins = [];
   const N = P.count|0;
+  const x0 = Math.random(), y0 = Math.random();
+  const rest = () => P.win + P.stay + 0.02 + Math.random()*(0.96 - P.win - P.stay);
   for (let s = 0; s < N; s++){
     const g = {
-      base:Math.random()*6.283, om:(Math.random()-0.5)*0.09,
+      base:Math.random()*6.283,
       p1:Math.random()*6.283, w1:0.07 + Math.random()*0.06,
       p2:Math.random()*6.283, w2:0.16 + Math.random()*0.11,
       p5:Math.random()*6.283, w5:0.06 + Math.random()*0.05
     };
-    const x = W*(0.15 + 0.7*Math.random()), y = H*(0.15 + 0.7*Math.random());
-    const li = birds.push(makeBird(x, y, g.base)) - 1;
-    birds[li].skein = s; birds[li].tone = s; birds[li].leader = true; birds[li].osc = g;
+    // each skein keeps its own distance: far ones are smaller, paler, slower
+    const sc = N > 1 ? 0.56 + 0.54*(((s*2) % N + (N % 2 ? 0 : (s*2 >= N ? 1 : 0)))/(N-1)) : 1;
+    // an R2 sequence spreads the skeins evenly, so none start in a clump
+    const place = (x, y, ang) => {
+      const b = makeBird(x, y, ang);
+      b.vx *= sc; b.vy *= sc; b.sc = sc;
+      b.skein = s; b.tone = s; b.drive = rest();
+      return b;
+    };
+    const L = place(W*((x0 + s*0.7549) % 1), H*((y0 + s*0.5698) % 1), courseOf(g));
+    const li = birds.push(L) - 1;
+    L.leader = true; L.osc = g; L.phase = g.p1;
     const arms = [[], []];
-    for (let d = 0; d < 2; d++)
-      for (let i = 0; i < (P.arm|0); i++){
-        const b = birds.push(makeBird(W*Math.random(), H*Math.random(), Math.random()*6.283)) - 1;
-        birds[b].skein = s; birds[b].tone = s;
-        birds[b].home = { s, d, i };
-        arms[d].push({ bird:b, home:true });
+    const long = Math.random() < 0.5 ? 0 : 1;                  // real skeins are lopsided
+    for (let d = 0; d < 2; d++){
+      const n = Math.max(2, Math.round(P.arm*(d === long ? 0.85 + 0.3*Math.random()
+                                                         : 0.45 + 0.35*Math.random())));
+      let prev = L;
+      for (let i = 0; i < n; i++){
+        const [x, y] = slotOf(prev, Math.cos(L.a), Math.sin(L.a), d ? 1 : -1, 1, sc);
+        const b = place(x, y, L.a);
+        b.phase = prev.phase - P.lag*Math.PI/180;
+        const at = birds.push(b) - 1;
+        b.home = { s, d, i };
+        arms[d].push({ bird:at, home:true });
+        prev = b;
       }
-    skeins.push({ g, leader:li, arms });
+    }
+    skeins.push({ g, leader:li, arms, sc, h:L.a });
   }
+  for (const b of birds){ b.x = ((b.x % W) + W) % W; b.y = ((b.y % H) + H) % H; }
   selected = Math.min(selected, birds.length-1);
   resetScope();
   updateCaption();
@@ -1179,7 +1212,7 @@ function steer(b, wx, wy, wz, dt, maxTurn, vmin, vmax, accel){
    THE HAWK — still hand written. It is not one of the flock.
    ══════════════════════════════════════════════════════════ */
 
-const HK = { state:'wait', t:5, alpha:0, x:0, y:0, z:0,
+const HK = { state:'wait', t:60, alpha:0, x:0, y:0, z:0,
              vx:0, vy:0, vz:0, a:0, bank:0, passes:0, target:0, wp:0 };
 
 function beginVisit(){
@@ -1339,7 +1372,13 @@ function flyBird(b, prev, pvx, pvy, pvz, tx, ty, tz, isLeader){
 
   let wx, wy, wz;
   if (isLeader){ wx = pvx; wy = pvy; wz = ez*1.4; }
-  else { wx = ex*KP + pvx; wy = ey*KP + pvy; wz = ez*KP + pvz; }
+  else {
+    wx = ex*KP + pvx; wy = ey*KP + pvy; wz = ez*KP + pvz;
+    // a bird a little ahead of its place eases off; it does not turn round
+    const pv = Math.hypot(pvx, pvy) || 1e-6;
+    const short = 0.55*pv - (wx*pvx + wy*pvy)/pv;
+    if (short > 0 && Math.hypot(ex, ey) < U*0.12){ wx += pvx/pv*short; wy += pvy/pv*short; }
+  }
   const pn = Math.min(1, alarmT*1.45);
   if (pn >= 0.02){
     const s = base*(1.7 + 1.9*pn)*pn, keep = 1 - 0.9*pn, n = fl || 1;
@@ -1436,9 +1475,9 @@ function step(dt){
   CTX.KP = P.station;
   CTX.maxTurn = P.turn*Math.PI/180*dt;
   CTX.accel = base*2.4*dt;
-  const gapD = U*P.gap, spanD = U*P.span;
+  const gapD = U*P.gap;
   const slab = U*R_SLAB*P.depth;
-  const beat = clock*P.flap*6.2832;
+  const beat = dt*P.flap*6.2832;
   const lagRad = P.lag*Math.PI/180;
 
   stepHawk(dt);
@@ -1455,15 +1494,30 @@ function step(dt){
   for (let s = 0; s < skeins.length; s++){
     const sk = skeins[s], g = sk.g;
     const L = birds[sk.leader];
-    const course = g.base + g.om*clock
-      + P.sinu*(Math.sin(clock*g.w1 + g.p1) + 0.6*Math.sin(clock*g.w2 + g.p2))*0.62;
+    const course = courseOf(g), pace = base*sk.sc;
+    CTX.base = pace;
+    CTX.accel = pace*2.4*dt;
     const gz = slab*0.85*Math.sin(clock*g.w5 + g.p5);
-    const cx = Math.cos(course), cy = Math.sin(course);
+    let cx = Math.cos(course), cy = Math.sin(course);
+    // skeins give one another room, by leaning gently away
+    const mid = (k, o) => birds[k.leader][o] - (o === 'x' ? Math.cos(k.h) : Math.sin(k.h))*U*0.10*k.sc;
+    for (const k of skeins){
+      if (k === sk) continue;
+      const dx = wd(mid(sk,'x') - mid(k,'x'), W), dy = wd(mid(sk,'y') - mid(k,'y'), H);
+      const d = Math.hypot(dx, dy) || 1e-6, f = 1 - d/(U*0.36);
+      if (f > 0){ cx += dx/d*f*0.9; cy += dy/d*f*0.9; }
+    }
+    const cl = Math.hypot(cx, cy) || 1;
+    cx /= cl; cy /= cl;
 
     // the leader's slot is a carrot on its own wandering course
-    flyBird(L, L, cx*base, cy*base, 0,
+    flyBird(L, L, cx*pace, cy*pace, 0,
             L.x + cx*gapD*3, L.y + cy*gapD*3, gz, true);
-    L.phase = beat;
+    L.phase += beat;
+
+    const dh = L.a - sk.h;
+    sk.h += Math.atan2(Math.sin(dh), Math.cos(dh))*Math.min(1, dt*1.5);
+    const hx = Math.cos(sk.h), hy = Math.sin(sk.h);
 
     for (let d = 0; d < 2; d++){
       const arm = sk.arms[d];
@@ -1474,14 +1528,20 @@ function step(dt){
         if (e.bird === null){ mult++; continue; }
         const b = birds[e.bird];
         if (!b){ arm.splice(i, 1); i--; continue; }
-        const psp = Math.hypot(prev.vx, prev.vy) || 1e-6;
-        const hx = prev.vx/psp, hy = prev.vy/psp;
-        flyBird(b, prev, prev.vx, prev.vy, prev.vz,
-                prev.x - hx*gapD*mult + hy*side*spanD*mult,
-                prev.y - hy*gapD*mult - hx*side*spanD*mult,
-                prev.z, false);
-        b.phase = prev.phase - lagRad;
-        prev = b; mult = 1;
+        const [sx, sy] = slotOf(prev, hx, hy, side, mult, sk.sc);
+        // nobody holds station perfectly: a slow drift of a few percent
+        const loose = U*0.0042*sk.sc;
+        const tx = sx + loose*Math.sin(clock*0.41 + b.ease), ty = sy + loose*Math.cos(clock*0.33 + b.ease*2);
+        b.follow = prev; b.rank = prev === L ? 0 : prev.rank + 1;   // for the overlay
+        flyBird(b, prev, prev.vx, prev.vy, prev.vz, tx, ty, prev.z, false);
+        // the beat ripples down the arm; a newcomer falls into it gradually
+        const off = prev.phase - lagRad - b.phase - beat;
+        b.phase += beat + Math.atan2(Math.sin(off), Math.cos(off))*Math.min(1, dt*2);
+        b.sc += (sk.sc - b.sc)*Math.min(1, dt*0.8);
+        // until a bird is back near its place, those behind hold the gap open
+        // and take their line from whoever is in front of it
+        if (Math.hypot(wd(tx-b.x, W), wd(ty-b.y, H)) > U*0.06) mult++;
+        else { prev = b; mult = 1; }
       }
     }
   }
@@ -1572,109 +1632,100 @@ function advanceSky(dt){
   hourSlider.value = Math.round(sunT*1000);
 }
 
-const DBANDS = 5;
-const groups = Array.from({length: DBANDS*MAXS}, () => []);
-const THROW_Y = 0.85;
-const OX = new Float64Array(4), OY = new Float64Array(4);
+/* ── one bird ──
+   A single closed outline: down one side, round the tail, back up the other.
+   Each wing is two bones, and the outer one lags the inner, which is what
+   makes a wingbeat look soft instead of hinged. Lift is drawn as height up
+   the page, so we see the flock from slightly below and to one side.
+   Profile numbers are fractions of body size: forward, then outward. */
+const GOOSE = { bill:0.86, head:0.036, neck:0.030, breast:0.092, tail:-0.56, fan:0.050,
+                inner:0.46, outer:0.66, chord:0.30, wrist:0.31, tip:-0.13 };
+const RAPTOR = { bill:0.46, head:0.060, neck:0.066, breast:0.105, tail:-0.62, fan:0.120,
+                 inner:0.44, outer:0.62, chord:0.38, wrist:0.33, tip:-0.20 };
+const LIFT = 0.55;
 
+function birdPath(ctx, S, hx, hy, ca, sa, L, phase, amp){
+  const px = (f, r) => hx + (ca*f - sa*r)*L;
+  const py = (f, r, z) => hy + (sa*f + ca*r - z*LIFT)*L;
+  const p1 = 0.10 + amp*Math.sin(phase), p2 = -0.04 + amp*1.25*Math.sin(phase - 0.85);
+  const wr = 0.06 + S.inner*Math.cos(p1), wz = S.inner*Math.sin(p1);
+  const tr = wr + S.outer*Math.cos(p2),   tz = wz + S.outer*Math.sin(p2);
+  const tf = S.tip - 0.10*amp*Math.cos(phase);             // tips row a little fore and aft
+  const mr = (wr + tr)/2, mz = (wz + tz)/2;
+  const q = (f1, r1, z1, f2, r2, z2) =>
+    ctx.quadraticCurveTo(px(f1, r1), py(f1, r1, z1), px(f2, r2), py(f2, r2, z2));
 
-/* silhouette goose, added to the current path; (f, r) = forward/right in body units */
-function goosePath(ctx, hx, hy, ca, sa, L, phase){
-  const P2 = (f, r) => [hx + (ca*f - sa*r)*L, hy + (sa*f + ca*r)*L];
-  const c = Math.cos(phase), sn = Math.sin(phase);
-  const span = 0.62 + 0.40*(0.5 + 0.5*c);          // wings foreshorten through the stroke
-  const sweep = 0.10 + 0.14*(0.5 - 0.5*c);           // and sweep back on the upstroke
-  const lift = -0.10*sn;
-  for (const side of [1, -1]){
-    let p;
-    const pts = [];
-    ctx.moveTo(...P2(0.78, 0));                      // bill
-    const seq = [
-      ['q', 0.74, 0.035*side, 0.64, 0.045*side],     // head
-      ['l', 0.46, 0.028*side],                       // neck
-      ['q', 0.36, 0.09*side, 0.22, 0.11*side],       // shoulder
-      ['q', 0.20+lift*0.3, 0.55*span*side, -0.02-sweep, 1.00*span*side],   // leading edge to tip
-      ['q', -0.10-sweep*0.6, 0.62*span*side, -0.16, 0.13*side],            // trailing edge back
-      ['q', -0.34, 0.12*side, -0.46, 0.06*side],     // flank
-      ['l', -0.60, 0.035*side],                      // tail
-      ['l', -0.62, 0]
-    ];
-    for (const s of seq){
-      if (s[0] === 'q'){ const a = P2(s[1], s[2]), b = P2(s[3], s[4]); ctx.quadraticCurveTo(a[0], a[1], b[0], b[1]); }
-      else { ctx.lineTo(...P2(s[1], s[2])); }
-    }
-    ctx.closePath();
-  }
+  ctx.moveTo(px(S.bill, 0), py(S.bill, 0, 0));
+  // out along the right side
+  q(S.bill-0.05, S.head, 0,          S.bill-0.15, S.head, 0);
+  q(S.bill-0.24, S.neck, 0,          0.40, S.neck, 0);
+  q(0.30, S.breast*0.7, 0,           0.21, S.breast, 0);
+  q(0.25, wr*0.55, wz*0.45,          S.wrist, wr, wz);
+  q(S.wrist-0.03, mr+0.08, mz+0.02,  tf, tr, tz);
+  q(S.wrist-S.chord-0.06, mr, mz,    S.wrist-S.chord, wr*0.92, wz*0.92);
+  q(-0.10, wr*0.45, wz*0.4,          -0.17, S.breast*0.95, 0);
+  q(-0.32, S.breast*0.75, 0,         -0.42, S.fan*0.8, 0);
+  ctx.lineTo(px(S.tail, S.fan), py(S.tail, S.fan, 0));
+  q(S.tail-0.05, 0, 0,               S.tail, -S.fan, 0);
+  // and home along the left
+  ctx.lineTo(px(-0.42, -S.fan*0.8), py(-0.42, -S.fan*0.8, 0));
+  q(-0.32, -S.breast*0.75, 0,        -0.17, -S.breast*0.95, 0);
+  q(-0.10, -wr*0.45, wz*0.4,         S.wrist-S.chord, -wr*0.92, wz*0.92);
+  q(S.wrist-S.chord-0.06, -mr, mz,   tf, -tr, tz);
+  q(S.wrist-0.03, -mr-0.08, mz+0.02, S.wrist, -wr, wz);
+  q(0.25, -wr*0.55, wz*0.45,         0.21, -S.breast, 0);
+  q(0.30, -S.breast*0.7, 0,          0.40, -S.neck, 0);
+  q(S.bill-0.24, -S.neck, 0,         S.bill-0.15, -S.head, 0);
+  q(S.bill-0.05, -S.head, 0,         S.bill, 0, 0);
+  ctx.closePath();
 }
 
+let order = [];
 function paintBirds(){
-  const fade = Math.exp(Math.log(0.92)*(1-P.trail) + Math.log(0.05)*P.trail);
   fgx.setTransform(1,0,0,1,0,0);
-  fgx.globalCompositeOperation = 'destination-out';
-  fgx.fillStyle = `rgba(0,0,0,${fade})`;
-  fgx.fillRect(0, 0, W, H);
-
+  if (P.trail > 0){
+    const fade = Math.exp(Math.log(0.92)*(1-P.trail) + Math.log(0.05)*P.trail);
+    fgx.globalCompositeOperation = 'destination-out';
+    fgx.fillStyle = `rgba(0,0,0,${fade})`;
+    fgx.fillRect(0, 0, W, H);
+  } else fgx.clearRect(0, 0, W, H);
   fgx.globalCompositeOperation = 'source-over';
-  fgx.lineCap = 'round';
-  fgx.lineJoin = 'round';
 
-  for (let g = 0; g < groups.length; g++) groups[g].length = 0;
-  const slabMax = U*R_SLAB;
-  for (let i = 0; i < birds.length; i++){
-    const t = clamp(birds[i].z/slabMax, -1, 1);
-    groups[Math.min(DBANDS-1, ((t+1)*0.5*DBANDS)|0)*MAXS + birds[i].tone].push(i);
+  const L0 = U*0.0172*P.wing, PT = 0.22*P.relief, slabMax = U*R_SLAB;
+  if (order.length !== birds.length) order = birds.map((_, i) => i);
+  order.sort((i, j) => birds[i].sc - birds[j].sc || i - j);   // far birds first
+
+  for (const i of order){
+    const b = birds[i];
+    const len = L0*b.sc*(1 + P.relief*0.22*clamp(b.z/slabMax, -1, 1));
+    const sp = Math.hypot(b.vx, b.vy) || 1e-6;
+    const ca = b.vx/sp, sa = b.vy/sp;
+    const y0 = b.y - b.z*PT, mrg = len*1.6;
+    // each skein eases between beating and gliding; fright puts the beat back
+    const ease = 0.5 + 0.5*Math.sin(clock*0.33 + b.skein*2.4 + b.phase*0.02);
+    const amp = P.throw*Math.max(0.42 + 0.58*ease, b.alarm);
+    const c = PAL[b.tone] || [40,40,40];
+    fgx.fillStyle = `rgba(${c[0]},${c[1]},${c[2]},${clamp(0.18 + 0.72*b.sc, 0, 0.94)})`;
+    fgx.beginPath();
+    // near an edge, draw the bird on both sides so it never pops
+    const ox = b.x < mrg ? W : (b.x > W-mrg ? -W : 0);
+    const oy = y0 < mrg ? H : (y0 > H-mrg ? -H : 0);
+    birdPath(fgx, GOOSE, b.x, y0, ca, sa, len, b.phase, amp);
+    if (ox) birdPath(fgx, GOOSE, b.x+ox, y0, ca, sa, len, b.phase, amp);
+    if (oy) birdPath(fgx, GOOSE, b.x, y0+oy, ca, sa, len, b.phase, amp);
+    if (ox && oy) birdPath(fgx, GOOSE, b.x+ox, y0+oy, ca, sa, len, b.phase, amp);
+    fgx.fill();
   }
 
-  const L0 = U*0.0105*P.wing;
-  const w0 = Math.max(0.8, U*0.0020*P.wing);
-  const PT = 0.22*P.relief;
-
-  for (let db = 0; db < DBANDS; db++){
-    const t = ((db + 0.5)/DBANDS)*2 - 1;
-    const near = 1 + P.relief*0.42*t;
-    const tone = 1 + P.relief*0.34*t;
-    for (let s = 0; s < skeins.length; s++){
-      const list = groups[db*MAXS + s];
-      if (!list.length) continue;
-      const c = PAL[s] || [40,40,40];
-      fgx.fillStyle = `rgba(${c[0]},${c[1]},${c[2]},${Math.min(0.95, 0.85*tone)})`;
-      fgx.beginPath();
-      for (let q = 0; q < list.length; q++){
-        const b = birds[list[q]];
-        const phi = P.throw*Math.sin(b.phase);
-        const len = L0*near;
-        const sp = Math.hypot(b.vx, b.vy) || 1e-6;
-        const ca = b.vx/sp, sa = b.vy/sp;
-        const hy0 = b.y - b.z*PT;
-        const mrg = len*2.5;
-        let no = 1; OX[0] = 0; OY[0] = 0;
-        const ox = b.x < mrg ? W : (b.x > W-mrg ? -W : 0);
-        const oy = hy0 < mrg ? H : (hy0 > H-mrg ? -H : 0);
-        if (ox){ OX[no] = ox; OY[no] = 0; no++; }
-        if (oy){ OX[no] = 0;  OY[no] = oy; no++; }
-        if (ox && oy){ OX[no] = ox; OY[no] = oy; no++; }
-        for (let k = 0; k < no; k++)
-          goosePath(fgx, b.x + OX[k], hy0 + OY[k], ca, sa, len*1.8, b.phase);
-      }
-      fgx.fill();
-    }
+  if (HK.alpha > 0.02){
+    const sp = Math.hypot(HK.vx, HK.vy) || 1e-6;
+    const beating = HK.state === 'climb' || HK.state === 'approach';
+    fgx.fillStyle = `rgba(${HAWKC[0]},${HAWKC[1]},${HAWKC[2]},${0.94*HK.alpha})`;
+    fgx.beginPath();
+    birdPath(fgx, RAPTOR, HK.x, HK.y - HK.z*PT, HK.vx/sp, HK.vy/sp,
+             L0*P.hawkSize*0.72, HK.wp, beating ? 0.5 : 0.08);
+    fgx.fill();
   }
-
-  paintHawk(L0, w0, PT);
-}
-
-function paintHawk(L0, w0, PT){
-  if (HK.alpha <= 0.02) return;
-  const len = L0*P.hawkSize;
-  const sp = Math.hypot(HK.vx, HK.vy) || 1e-6;
-  const ca = HK.vx/sp, sa = HK.vy/sp;
-  const hx = HK.x, hy = HK.y - HK.z*PT;
-  const beating = HK.state === 'climb' || HK.state === 'approach';
-  const phi = (beating ? 0.62 : 0.16)*Math.sin(HK.wp);
-  fgx.fillStyle = `rgba(${HAWKC[0]},${HAWKC[1]},${HAWKC[2]},${0.94*HK.alpha})`;
-  fgx.beginPath();
-  goosePath(fgx, hx, hy, ca, sa, len*1.1, beating ? HK.wp : 0.4);
-  fgx.fill();
 }
 
 function composite(ctx){
@@ -1920,88 +1971,71 @@ function paintScope(){
 
 const ovc = $('ov'), ovx = ovc.getContext('2d');
 function paintOverlay(){
-  /* what the birds are thinking: faint threads of attention, rings of state */
+  /* Who is following whom. Every line runs from the bird being followed to
+     the one following it: broad at the source, vanishing at the follower.
+     A pulse sets out from each leader and is handed down the arm, so the
+     direction can be read at a glance. The link is the one the flight code
+     used this frame, so a bird crossing to another skein trails a long line
+     from whoever it is now chasing, in that skein's ink. Lines redden
+     as alarm is passed along them. */
   ovx.setTransform(1,0,0,1,0,0);
   ovx.clearRect(0, 0, W, H);
-  const PT = 0.22*P.relief, TAU = 6.2832, now = clock;
-  const onDark = P.sky === 1 ? skyAt(sunT).band[1][0] < 0.66 : DARK;
-  const mk = onDark ? '238,236,231' : '34,37,42';
-  const lw = Math.max(0.8, U*0.0009);
-  const sy = b => b.y - b.z*PT;
-  const near = (a, b) => Math.abs(wd(a.x-b.x, W)) < W*0.4 && Math.abs(wd(a.y-b.y, H)) < H*0.4;
-  const thread = (a, b, bow) => {       // a gently bowed line, head of a to b
-    const ax = a.x, ay = sy(a), bx = b.x, by = sy(b);
-    const mx = (ax+bx)/2 - (by-ay)*bow, my = (ay+by)/2 + (bx-ax)*bow;
-    ovx.moveTo(ax, ay); ovx.quadraticCurveTo(mx, my, bx, by);
-  };
-  ovx.lineCap = 'round';
+  const PT = 0.22*P.relief;
+  const skyL = P.sky === 1 ? skyAt(sunT).band[1][0] : (DARK ? 0 : 1);
+  const pale = clamp((0.76 - skyL)/0.14, 0, 1);             // light lines once the sky is dark
+  const mix = (a, b, t) => Math.round(a + (b - a)*t);
 
-  for (let s = 0; s < skeins.length; s++){
-    const sk = skeins[s], L = birds[sk.leader], c = PAL[s] || [40,40,40];
-    const col = a => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
-    // attention: each bird watches the one ahead of it in the line
-    ovx.strokeStyle = col(onDark ? 0.30 : 0.22);
-    ovx.lineWidth = lw;
-    ovx.setLineDash([]);
-    ovx.beginPath();
-    for (let d = 0; d < 2; d++){
-      let prev = L;
-      for (const e of sk.arms[d]){
-        if (e.bird === null) continue;
-        const b = birds[e.bird]; if (!b) continue;
-        if (near(b, prev)) thread(b, prev, d ? 0.12 : -0.12);
-        prev = b;
-      }
-    }
-    ovx.stroke();
-    // the leader attends to open sky: a soft ray ahead, and a slow breathing halo
-    const sp = Math.hypot(L.vx, L.vy) || 1e-6, hx = L.vx/sp, hy = L.vy/sp;
-    const lx = L.x, ly = sy(L), ray = U*0.06;
-    const g = ovx.createLinearGradient(lx, ly, lx + hx*ray, ly + hy*ray);
-    g.addColorStop(0, col(onDark ? 0.35 : 0.25)); g.addColorStop(1, col(0));
-    ovx.strokeStyle = g; ovx.lineWidth = lw*1.4;
-    ovx.beginPath(); ovx.moveTo(lx, ly); ovx.lineTo(lx + hx*ray, ly + hy*ray); ovx.stroke();
-    const br = 0.5 + 0.5*Math.sin(now*1.3 + s);
-    ovx.strokeStyle = col((onDark ? 0.22 : 0.16)*(0.5 + 0.5*br));
-    ovx.lineWidth = lw;
-    ovx.beginPath(); ovx.arc(lx, ly, U*(0.018 + 0.006*br), 0, TAU); ovx.stroke();
-  }
+  for (const b of birds){
+    const p = b.follow;
+    if (!p || b.leader) continue;
+    const sc = b.sc, c = PAL[b.skein] || [40,40,40];
+    const fear = clamp(Math.min(b.alarm, p.alarm)*1.4, 0, 1);
+    const ink = [[255,190],[240,60],[222,34]].map(([hi, red], k) =>
+      mix(mix(c[k], hi, pale), red, fear)).join(',');
 
-  for (let i = 0; i < birds.length; i++){
-    const b = birds[i], x = b.x, y = sy(b);
-    const c = PAL[b.home ? b.home.s : b.tone] || [40,40,40];
-    // a visitor keeps a dotted thought of home
-    if (b.visiting && b.home){
-      const H0 = birds[skeins[b.home.s].leader];
-      if (H0 && near(b, H0)){
-        ovx.setLineDash([lw*1.5, lw*5]);
-        ovx.strokeStyle = `rgba(${c[0]},${c[1]},${c[2]},${onDark ? 0.35 : 0.26})`;
-        ovx.lineWidth = lw;
-        ovx.beginPath(); thread(b, H0, 0.25); ovx.stroke();
-        ovx.setLineDash([]);
+    const dx = wd(b.x - p.x, W), dy = wd(b.y - p.y, H) - (b.z - p.z)*PT;
+    const d = Math.hypot(dx, dy);
+    const trim = U*0.009*sc;
+    if (d < trim*2.5) continue;
+    const ux = dx/d, uy = dy/d;
+    const bow = Math.min(d*0.10, U*0.05);
+    const far = clamp(d/(U*0.30), 0, 1);                    // long links stay quiet but visible
+    const alpha = (0.50 - 0.16*far)*(0.45 + 0.55*sc);
+    const w = U*0.0019*sc;
+
+    const x0 = p.x + ux*trim, y0 = p.y - p.z*PT + uy*trim;
+    const x1 = p.x + dx - ux*trim, y1 = p.y - p.z*PT + dy - uy*trim;
+    const mx = (x0 + x1)/2 - uy*bow, my = (y0 + y1)/2 + ux*bow;
+
+    // the pulse reaches link n of every arm n beats after leaving the leader
+    const beat = (clock*2.2 + b.skein*3.7) % 14 - b.rank;
+
+    const draw = (ox, oy) => {
+      const g = ovx.createLinearGradient(x0+ox, y0+oy, x1+ox, y1+oy);
+      g.addColorStop(0, `rgba(${ink},${alpha})`);
+      g.addColorStop(1, `rgba(${ink},${alpha*0.35})`);
+      ovx.fillStyle = g;
+      ovx.beginPath();
+      ovx.moveTo(x0+ox - uy*w, y0+oy + ux*w);
+      ovx.quadraticCurveTo(mx+ox - uy*w*0.6, my+oy + ux*w*0.6, x1+ox, y1+oy);
+      ovx.quadraticCurveTo(mx+ox + uy*w*0.6, my+oy - ux*w*0.6, x0+ox + uy*w, y0+oy - ux*w);
+      ovx.closePath();
+      ovx.fill();
+      if (beat > 0 && beat < 1){
+        const t = beat, q = 1 - t;
+        ovx.fillStyle = `rgba(${ink},${0.9*Math.sin(Math.PI*t)})`;
+        ovx.beginPath();
+        ovx.arc(q*q*x0 + 2*q*t*mx + t*t*x1 + ox, q*q*y0 + 2*q*t*my + t*t*y1 + oy,
+                U*0.0030*sc, 0, 6.2832);
+        ovx.fill();
       }
-      ovx.strokeStyle = `rgba(${mk},${onDark ? 0.28 : 0.2})`;
-      ovx.beginPath(); ovx.arc(x, y, U*0.011, 0, TAU); ovx.stroke();
-    }
-    // fear: ripples that widen with alarm, and a glance toward the hawk
-    if (b.alarm > 0.08){
-      const a = b.alarm;
-      for (let k = 0; k < 2; k++){
-        const ph = (now*1.6 + i*0.37 + k*0.5) % 1;
-        ovx.strokeStyle = `rgba(190,70,40,${(1-ph)*0.35*a})`;
-        ovx.lineWidth = lw;
-        ovx.beginPath(); ovx.arc(x, y, U*(0.008 + 0.03*ph*a), 0, TAU); ovx.stroke();
-      }
-      if (HK.alpha > 0.1 && a > 0.3){
-        const hk = { x:HK.x, y:HK.y, z:HK.z };
-        if (near(b, hk)){
-          ovx.setLineDash([lw*3, lw*4]);
-          ovx.strokeStyle = `rgba(190,70,40,${0.18*a*HK.alpha})`;
-          ovx.beginPath(); thread(b, hk, 0); ovx.stroke();
-          ovx.setLineDash([]);
-        }
-      }
-    }
+    };
+    draw(0, 0);
+    // a link that crosses an edge is drawn again from the other side
+    const ox = x1 < 0 ? W : (x1 > W ? -W : 0), oy = y1 < 0 ? H : (y1 > H ? -H : 0);
+    if (ox) draw(ox, 0);
+    if (oy) draw(0, oy);
+    if (ox && oy) draw(ox, oy);
   }
 }
 
@@ -2107,14 +2141,23 @@ function resize(){
   frameEl.style.width = Math.round(dw) + 'px';
   frameEl.style.height = Math.round(dh) + 'px';
 
-  const n = Math.round(P.size), asp = dw/dh;
+  const asp = dw/dh;
+  const n = Math.round(Math.max(P.size, Math.min(1800, Math.min(dw, dh)*(window.devicePixelRatio || 1))));
   const nW = Math.round(asp >= 1 ? n*asp : n), nH = Math.round(asp >= 1 ? n : n/asp);
-  const k = W ? nW/W : 0;
+  const k = W ? n/U : 0, oW = W, oH = H;
   W = nW; H = nH; U = n;
   for (const c of [bgc, fgc, ovc]){ c.width = W; c.height = H; }
-  if (k) for (const b of birds){
-    b.x *= k; b.y *= k; b.z *= k;
-    b.vx *= k; b.vy *= k; b.vz *= k;
+  if (k){
+    // carry each skein over whole, by its leader, so no V is cut at the old edge
+    const lead = birds.map(b => skeins[b.skein] && birds[skeins[b.skein].leader]);
+    const rel = birds.map((b, i) => lead[i] ? [wd(b.x-lead[i].x, oW)*k, wd(b.y-lead[i].y, oH)*k] : [0, 0]);
+    const at = new Map(skeins.map(sk => { const L = birds[sk.leader]; return [L, [L.x/oW*W, L.y/oH*H]]; }));
+    birds.forEach((b, i) => {
+      const o = at.get(lead[i]) || [b.x*k, b.y*k];
+      b.x = ((o[0] + rel[i][0]) % W + W) % W;
+      b.y = ((o[1] + rel[i][1]) % H + H) % H;
+      b.z *= k; b.vx *= k; b.vy *= k; b.vz *= k;
+    });
   }
   grainPat = null;
   paintGround();
